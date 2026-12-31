@@ -6,7 +6,7 @@ An agentic behavior dashboard for AI Builder Cup 2026. It watches product event 
 
 Live demo (public, synthetic data only): https://squint.web.app
 
-**Team Hoomans Support**: [@chelseacastro](https://github.com/chelseacastro) and [@angelicawiliana](https://github.com/angelicawiliana).
+**Team Hoomans Support**: [@chelseacastro](https://github.com/chelseacastro) and angelicawiliana.
 
 ## What it does
 
@@ -103,4 +103,4 @@ Real-time ingestion, graph or vector memory, and live uploads or database connec
 
 ## Team
 
-Built by **Team Hoomans Support** for AI Builder Cup 2026: [@chelseacastro](https://github.com/chelseacastro) and [@angelicawiliana](https://github.com/angelicawiliana).
+Built by **Team Hoomans Support** for AI Builder Cup 2026: [@chelseacastro](https://github.com/chelseacastro) and angelicawiliana.
