@@ -14,6 +14,7 @@ import argparse
 import json
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=8097)
@@ -132,8 +133,10 @@ def test_mock():
 
 def test_datasets():
     """Mock mode answers with the first finding's title, so the title shows which file the question was grounded on."""
+    results = json.loads((Path(__file__).resolve().parents[1] / "static" / "results.json").read_text(encoding="utf-8"))
+    first = results["insights"][0]["title"]
     s, w, _ = req("/api/ask", "POST", {"question": "dataset probe wallet"}, ip="10.7.0.1")
-    check("default dataset is the wallet", s == 200 and "Send money" in (w.get("answer") or ""), w)
+    check("default dataset is the wallet", s == 200 and first in (w.get("answer") or ""), w)
     check("an unknown dataset is a 400", req("/api/ask", "POST", {"question": "x", "dataset": "nope"}, ip="10.7.0.3")[0] == 400)
     check("a path is not a dataset", req("/api/ask", "POST", {"question": "x", "dataset": "../results"}, ip="10.7.0.4")[0] == 400)
 

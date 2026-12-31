@@ -5,7 +5,7 @@ A flow is what a customer tells Squint about their app: journeys, their steps, a
 reads. Squint checks a chosen flow against the events a dataset really logs, so a flow written for a different app is flagged.
 
 Both files are derived, not hand-written: the journeys and step names come from each dataset's results file (scope.journeys), and the
-raw event names come from its mapping file (maps.app_screens, the raw screens the source logs).
+raw event names come from its mapping file (maps.app_screens and maps.web_pages, the raw screens the source logs).
 
   python pipeline/make_flows.py
 
@@ -29,7 +29,8 @@ def main() -> None:
     source_events = {}
     for s in SAMPLES:
         mapping = json.loads((ROOT / s["mapping"]).read_text(encoding="utf-8"))
-        raw_of = {canon: raw for raw, canon in mapping["maps"]["app_screens"].items()}      # canonical screen -> the raw name the source logs
+        screens = {**mapping["maps"]["app_screens"], **mapping["maps"].get("web_pages", {})}      # app screens plus web pages
+        raw_of = {canon: raw for raw, canon in screens.items()}      # canonical screen -> the raw name the source logs
         scope = json.loads((ROOT / s["results"]).read_text(encoding="utf-8"))["scope"]
         journeys = []
         for j in scope["journeys"]:
@@ -37,7 +38,7 @@ def main() -> None:
             journeys.append({"id": j["id"], "name": j["name"], "steps": steps})
         flow = {"id": s["id"], "name": s["name"], "tagline": s["tagline"], "synthetic": True, "journeys": journeys}
         (out_dir / f"{s['id']}.json").write_text(json.dumps(flow, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        source_events[s["id"]] = sorted(mapping["maps"]["app_screens"])
+        source_events[s["id"]] = sorted(screens)
         print(f"{s['id']}: {len(journeys)} journeys, {sum(len(j['steps']) for j in journeys)} steps, {len(source_events[s['id']])} source screens")
     (out_dir / "source_events.json").write_text(json.dumps(source_events, indent=1) + "\n", encoding="utf-8")
     print("wrote", out_dir)
